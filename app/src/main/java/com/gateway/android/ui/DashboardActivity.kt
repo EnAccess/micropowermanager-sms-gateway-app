@@ -12,16 +12,19 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.gateway.android.BuildConfig
 import com.gateway.android.R
+import com.gateway.android.databinding.ActivityDashboardBinding
 import com.gateway.android.utils.SharedPreferencesWrapper
 import com.gateway.android.utils.Util
-import kotlinx.android.synthetic.main.activity_dashboard.*
 
 
 class DashboardActivity : AppCompatActivity(), SharedPreferencesWrapper.Listener {
 
+    private lateinit var binding: ActivityDashboardBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_dashboard)
+        binding = ActivityDashboardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         SharedPreferencesWrapper.getInstance().setListener(this)
 
@@ -41,21 +44,21 @@ class DashboardActivity : AppCompatActivity(), SharedPreferencesWrapper.Listener
             )
         }
 
-        tvAppInfo.text =
+        binding.tvAppInfo.text =
             getString(R.string.app_information, BuildConfig.VERSION_NAME)
         invalidateDynamicViews()
 
-        tvContactDetail.text = Html.fromHtml(getString(R.string.contact_detail))
+        binding.tvContactDetail.text = Html.fromHtml(getString(R.string.contact_detail))
 
 
-        tvContactDetail.setOnClickListener {
-            Util.sendEmail(this)
+        binding.tvContactDetail.setOnClickListener {
+            Util.openDiscordCommunity(this)
         }
 
-        copyTokenButton.setOnClickListener {
+        binding.copyTokenButton.setOnClickListener {
             Util.copyDeviceToken(this)
         }
-        copyCountersButton.setOnClickListener {
+        binding.copyCountersButton.setOnClickListener {
             Util.copyCounters(this)
         }
     }
@@ -88,7 +91,7 @@ class DashboardActivity : AppCompatActivity(), SharedPreferencesWrapper.Listener
 
     private fun invalidateDynamicViews() {
         runOnUiThread {
-            ivNetworkState.setImageDrawable(
+            binding.ivNetworkState.setImageDrawable(
                 if (SharedPreferencesWrapper.getInstance().networkState == 1) ContextCompat.getDrawable(
                     this,
                     R.drawable.network_active
@@ -98,7 +101,7 @@ class DashboardActivity : AppCompatActivity(), SharedPreferencesWrapper.Listener
                 )
             )
 
-            ivSimState.setImageDrawable(
+            binding.ivSimState.setImageDrawable(
                 if (SharedPreferencesWrapper.getInstance().simState == TelephonyManager.SIM_STATE_READY) ContextCompat.getDrawable(
                     this,
                     R.drawable.sim_active
@@ -106,13 +109,13 @@ class DashboardActivity : AppCompatActivity(), SharedPreferencesWrapper.Listener
             )
 
             val sharedPreferences = SharedPreferencesWrapper.getInstance()
-            tvSentMessageCount.text =
+            binding.tvSentMessageCount.text =
                 sharedPreferences.sentMessageCount.toString()
-            tvFailedMessageCount.text =
+            binding.tvFailedMessageCount.text =
                 sharedPreferences.failedMessageCount.toString()
-            tvReceivedMessageCount.text =
+            binding.tvReceivedMessageCount.text =
                 sharedPreferences.receivedMessageCount.toString()
-            tvReceivedNotificationCount.text =
+            binding.tvReceivedNotificationCount.text =
                 sharedPreferences.receivedNotificationCount.toString()
         }
     }

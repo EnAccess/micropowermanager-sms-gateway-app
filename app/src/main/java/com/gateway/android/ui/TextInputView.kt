@@ -8,50 +8,56 @@ import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.TextView
 import com.gateway.android.R
-import kotlinx.android.synthetic.main.view_text_input.view.*
+import com.gateway.android.databinding.ViewTextInputBinding
 
-class TextInputView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyle: Int = 0
-) : FrameLayout(context, attrs, defStyle) {
+class TextInputView
+    @JvmOverloads
+    constructor(
+        context: Context,
+        attrs: AttributeSet? = null,
+        defStyle: Int = 0,
+    ) : FrameLayout(context, attrs, defStyle) {
+        private val binding: ViewTextInputBinding
 
-    var text: String?
-        get() = editText.text.toString()
-        set(value) = editText.setText(value)
+        var text: String?
+            get() = binding.editText.text.toString()
+            set(value) = binding.editText.setText(value)
 
-    var hint: String?
-        get() = inputLayout.hint.toString()
-        set(value) {
-            inputLayout.hint = value
+        var hint: String?
+            get() = binding.inputLayout.hint.toString()
+            set(value) {
+                binding.inputLayout.hint = value
+            }
+
+        fun setOnEditorActionListener(listener: TextView.OnEditorActionListener) {
+            binding.editText.setOnEditorActionListener(listener)
         }
 
-    fun setOnEditorActionListener(listener: TextView.OnEditorActionListener) {
-        editText.setOnEditorActionListener(listener)
-    }
+        fun addInputFilter(inputFilter: InputFilter) {
+            binding.editText.filters = binding.editText.filters.plus(inputFilter)
+        }
 
-    fun addInputFilter(inputFilter: InputFilter) {
-        editText.filters = editText.filters.plus(inputFilter)
-    }
+        init {
+            binding = ViewTextInputBinding.inflate(LayoutInflater.from(context), this, true)
+            extractAttributes(context, attrs)
+        }
 
-    init {
-        LayoutInflater.from(context).inflate(R.layout.view_text_input, this, true)
-        extractAttributes(context, attrs)
-    }
-
-    private fun extractAttributes(context: Context, attrs: AttributeSet?) {
-        context.theme.obtainStyledAttributes(attrs, R.styleable.TextInputView, 0, 0).apply {
-            try {
-                inputLayout.hint = getString(R.styleable.TextInputView_android_hint)
-                editText.inputType = getInt(R.styleable.TextInputView_android_inputType, EditorInfo.TYPE_CLASS_TEXT)
-                editText.imeOptions = getInt(R.styleable.TextInputView_android_imeOptions, EditorInfo.IME_ACTION_UNSPECIFIED)
-                val maxLength = getInt(R.styleable.TextInputView_android_maxLength, -1)
-                if (maxLength != -1) {
-                    addInputFilter(InputFilter.LengthFilter(maxLength))
+        private fun extractAttributes(
+            context: Context,
+            attrs: AttributeSet?,
+        ) {
+            context.theme.obtainStyledAttributes(attrs, R.styleable.TextInputView, 0, 0).apply {
+                try {
+                    binding.inputLayout.hint = getString(R.styleable.TextInputView_android_hint)
+                    binding.editText.inputType = getInt(R.styleable.TextInputView_android_inputType, EditorInfo.TYPE_CLASS_TEXT)
+                    binding.editText.imeOptions = getInt(R.styleable.TextInputView_android_imeOptions, EditorInfo.IME_ACTION_UNSPECIFIED)
+                    val maxLength = getInt(R.styleable.TextInputView_android_maxLength, -1)
+                    if (maxLength != -1) {
+                        addInputFilter(InputFilter.LengthFilter(maxLength))
+                    }
+                } finally {
+                    recycle()
                 }
-            } finally {
-                recycle()
             }
         }
     }
-}

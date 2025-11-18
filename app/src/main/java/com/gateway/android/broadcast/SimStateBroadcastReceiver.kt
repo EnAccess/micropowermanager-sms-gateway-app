@@ -12,8 +12,10 @@ import com.gateway.android.utils.SharedPreferencesWrapper
  */
 
 class SimStateBroadcastReceiver : BroadcastReceiver() {
-
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val telephonyManager = context.getSystemService(Application.TELEPHONY_SERVICE) as TelephonyManager
 
         SharedPreferencesWrapper.getInstance(context).simState = telephonyManager.simState

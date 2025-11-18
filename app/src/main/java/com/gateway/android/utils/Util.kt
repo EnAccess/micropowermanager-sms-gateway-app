@@ -66,24 +66,15 @@ class Util {
             clipboard.setPrimaryClip(clip)
             Toast.makeText(context, "Copied to Counter", Toast.LENGTH_SHORT).show()
         }
-        fun sendEmail(context: Context) {
-            val emailIntent = Intent(Intent.ACTION_SENDTO)
-            emailIntent.data = Uri.parse("mailto:")
-            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("ako@inensus.com"))
-            emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Support")
-            emailIntent.putExtra(
-                Intent.EXTRA_TEXT,
-                "Android Version: " + Build.VERSION.RELEASE + "\n" +
-                        "Android Api Level: " + Build.VERSION.SDK_INT + "\n" +
-                        "Device: " + Build.MANUFACTURER + " " + Build.MODEL + "\n" +
-                        "Application Version: " + BuildConfig.VERSION_NAME + "\n" +
-                        "Device Token: " + SharedPreferencesWrapper.getInstance().deviceToken
-            )
+        fun openDiscordCommunity(context: Context) {
+            val discordIntent = Intent(Intent.ACTION_VIEW)
+            discordIntent.data = Uri.parse("https://discord.com/invite/sWTA2QTmS4")
 
             try {
-                context.startActivity(Intent.createChooser(emailIntent, ""))
+                context.startActivity(discordIntent)
             } catch (e: Exception) {
-                Log.e(context.javaClass.name, "No Mail Chooser Found")
+                Log.e(context.javaClass.name, "Unable to open Discord link")
+                Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
             }
         }
     }
