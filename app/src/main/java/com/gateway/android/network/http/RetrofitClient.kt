@@ -12,47 +12,49 @@ import java.util.concurrent.TimeUnit
  */
 class RetrofitClient
 /**
- * Retrofit Connection Builder
- */
-private constructor() {
-    /**
-     * Returns Retrofit instance
-     *
-     * @return Retrofit instance
+     * Retrofit Connection Builder
      */
-    val retrofit: Retrofit
+    private constructor() {
+        /**
+         * Returns Retrofit instance
+         *
+         * @return Retrofit instance
+         */
+        val retrofit: Retrofit
 
-    init {
-        val logging = HttpLoggingInterceptor()
-        logging.level = HttpLoggingInterceptor.Level.BODY
+        init {
+            val logging = HttpLoggingInterceptor()
+            logging.level = HttpLoggingInterceptor.Level.BODY
 
-        val client = OkHttpClient.Builder()
-            .readTimeout(DEFAULT_READ_TIMEOUT, TimeUnit.MILLISECONDS)
-            .connectTimeout(DEFAULT_CONNECT_TIMEOUT, TimeUnit.MILLISECONDS)
-            .addInterceptor(logging)
-            .build()
+            val client =
+                OkHttpClient
+                    .Builder()
+                    .readTimeout(DEFAULT_READ_TIMEOUT, TimeUnit.MILLISECONDS)
+                    .connectTimeout(DEFAULT_CONNECT_TIMEOUT, TimeUnit.MILLISECONDS)
+                    .addInterceptor(logging)
+                    .build()
 
-        retrofit = Retrofit.Builder()
-            .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(SharedPreferencesWrapper.getInstance().baseUrl!!)
-            .client(client)
-            .build()
+            retrofit =
+                Retrofit
+                    .Builder()
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .baseUrl(SharedPreferencesWrapper.getInstance().baseUrl!!)
+                    .client(client)
+                    .build()
+        }
+
+        companion object {
+            private const val DEFAULT_CONNECT_TIMEOUT: Long = 30000
+            private const val DEFAULT_READ_TIMEOUT: Long = 30000
+
+            @Volatile
+            private var instance: RetrofitClient? = null
+
+            fun getInstance(): RetrofitClient =
+                instance ?: synchronized(this) {
+                    instance ?: buildRetrofitClient().also { instance = it }
+                }
+
+            private fun buildRetrofitClient() = RetrofitClient()
+        }
     }
-
-    companion object {
-
-        private const val DEFAULT_CONNECT_TIMEOUT: Long = 30000
-        private const val DEFAULT_READ_TIMEOUT: Long = 30000
-
-        @Volatile
-        private var instance: RetrofitClient? = null
-
-        fun getInstance(): RetrofitClient =
-            instance ?: synchronized(this) {
-                instance ?: buildRetrofitClient().also { instance = it }
-            }
-
-        private fun buildRetrofitClient() =
-            RetrofitClient()
-    }
-}

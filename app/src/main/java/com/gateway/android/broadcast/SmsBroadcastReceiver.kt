@@ -18,34 +18,52 @@ import retrofit2.Response
  */
 
 class SmsBroadcastReceiver : BroadcastReceiver() {
-
     private var mApiService: ApiService? = null
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         if (intent.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
             var smsBody = ""
-            val senderNumber: String = Telephony.Sms.Intents.getMessagesFromIntent(intent)[0].displayOriginatingAddress
+            val senderNumber: String =
+                Telephony.Sms.Intents
+                    .getMessagesFromIntent(intent)[0]
+                    .displayOriginatingAddress
 
             for (smsMessage in Telephony.Sms.Intents.getMessagesFromIntent(intent)) {
                 smsBody += smsMessage.messageBody
             }
 
             if (mApiService == null) {
-                mApiService = RetrofitClient.getInstance()
-                    .retrofit.create(ApiService::class.java)
+                mApiService =
+                    RetrofitClient
+                        .getInstance()
+                        .retrofit
+                        .create(ApiService::class.java)
             }
 
-            SharedPreferencesWrapper.getInstance()
+            SharedPreferencesWrapper
+                .getInstance()
                 .receivedMessageCount = SharedPreferencesWrapper.getInstance().receivedMessageCount!! + 1
 
-            mApiService?.sendReceivedSmsToServer(Sms(senderNumber, smsBody))
-                ?.enqueue(object : Callback<ResponseBody> {
-                    override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
-                    }
+            mApiService
+                ?.sendReceivedSmsToServer(Sms(senderNumber, smsBody))
+                ?.enqueue(
+                    object : Callback<ResponseBody> {
+                        override fun onFailure(
+                            call: Call<ResponseBody>,
+                            t: Throwable,
+                        ) {
+                        }
 
-                    override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
-                    }
-                })
+                        override fun onResponse(
+                            call: Call<ResponseBody>,
+                            response: Response<ResponseBody>,
+                        ) {
+                        }
+                    },
+                )
         }
     }
 }

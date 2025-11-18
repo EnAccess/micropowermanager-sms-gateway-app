@@ -19,7 +19,6 @@ import retrofit2.Callback
 import retrofit2.Response
 
 class GatewayFirebaseMessagingService : FirebaseMessagingService() {
-
     private val sharedPreferences = SharedPreferencesWrapper.getInstance()
     private var mApiService = RetrofitClient.getInstance().retrofit.create(ApiService::class.java)
 
@@ -31,8 +30,20 @@ class GatewayFirebaseMessagingService : FirebaseMessagingService() {
         incrementNotification()
 
         // Register receivers
-        val sentIntent = PendingIntent.getBroadcast(this, 0, Intent(SMS_SENT).putExtra(KEY_NOTIFICATION_EXTRA_CALLBACK_URL, callback), PendingIntent.FLAG_UPDATE_CURRENT)
-        val deliveryIntent = PendingIntent.getBroadcast(this, 0, Intent(SMS_DELIVERED).putExtra(KEY_NOTIFICATION_EXTRA_CALLBACK_URL, callback), PendingIntent.FLAG_UPDATE_CURRENT)
+        val sentIntent =
+            PendingIntent.getBroadcast(
+                this,
+                0,
+                Intent(SMS_SENT).putExtra(KEY_NOTIFICATION_EXTRA_CALLBACK_URL, callback),
+                PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        val deliveryIntent =
+            PendingIntent.getBroadcast(
+                this,
+                0,
+                Intent(SMS_DELIVERED).putExtra(KEY_NOTIFICATION_EXTRA_CALLBACK_URL, callback),
+                PendingIntent.FLAG_UPDATE_CURRENT,
+            )
         registerSmsSentReceiver(callback)
         registerSmsDeliveredReceiver(callback)
 
@@ -49,40 +60,57 @@ class GatewayFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     private fun registerSmsSentReceiver(callback: String) {
-        registerReceiver(object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                when (resultCode) {
-                    Activity.RESULT_OK -> {
-                        val count = sharedPreferences.elseCount ?: 0
-                        sharedPreferences.elseCount = count + 1
-                        confirmSms(context, callback, "sent")
-                    }
-                    else -> {
-                        confirmSms(context, callback, "failed")
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context?,
+                    intent: Intent?,
+                ) {
+                    when (resultCode) {
+                        Activity.RESULT_OK -> {
+                            val count = sharedPreferences.elseCount ?: 0
+                            sharedPreferences.elseCount = count + 1
+                            confirmSms(context, callback, "sent")
+                        }
+                        else -> {
+                            confirmSms(context, callback, "failed")
+                        }
                     }
                 }
-            }
-        }, IntentFilter(SMS_SENT))
+            },
+            IntentFilter(SMS_SENT),
+        )
     }
 
     private fun registerSmsDeliveredReceiver(callback: String) {
-        registerReceiver(object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                when (resultCode) {
-                    Activity.RESULT_OK -> {
-                        val count = sharedPreferences.sentMessageCount ?: 0
-                        sharedPreferences.sentMessageCount = count + 1
-                        confirmSms(context, callback, "delivered")
-                    }
-                    else -> {
-                        confirmSms(context, callback, "failed")
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context?,
+                    intent: Intent?,
+                ) {
+                    when (resultCode) {
+                        Activity.RESULT_OK -> {
+                            val count = sharedPreferences.sentMessageCount ?: 0
+                            sharedPreferences.sentMessageCount = count + 1
+                            confirmSms(context, callback, "delivered")
+                        }
+                        else -> {
+                            confirmSms(context, callback, "failed")
+                        }
                     }
                 }
-            }
-        }, IntentFilter(SMS_DELIVERED))
+            },
+            IntentFilter(SMS_DELIVERED),
+        )
     }
 
-    private fun sendSms(number: String?, message: String?, sentIntent: PendingIntent, deliveryIntent: PendingIntent) {
+    private fun sendSms(
+        number: String?,
+        message: String?,
+        sentIntent: PendingIntent,
+        deliveryIntent: PendingIntent,
+    ) {
         try {
             SmsManager.getDefault().sendTextMessage(number, null, message, sentIntent, deliveryIntent)
         } catch (e: Exception) {
@@ -91,7 +119,7 @@ class GatewayFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     private fun handleSmsException(e: Exception) {
-        Log.e("Error State", e.message)
+        Log.e("Error State", e.message ?: "Unknown error")
         sharedPreferences.catchCount = (sharedPreferences.catchCount ?: 0) + 1
         confirmSms(this, "", "failed")
     }
@@ -106,26 +134,38 @@ class GatewayFirebaseMessagingService : FirebaseMessagingService() {
         sharedPreferences.receivedNotificationCount = (sharedPreferences.receivedNotificationCount ?: 0) + 1
     }
 
-    private fun confirmSms(context: Context?, callback: String, status: String) {
+    private fun confirmSms(
+        context: Context?,
+        callback: String,
+        status: String,
+    ) {
         if (callback.isNotEmpty()) {
-            val modifiedCallback = when (status) {
-                "failed" -> callback.replace("confirm", "failed")
-                "sent" -> callback.replace("confirm", "sent")
-                else -> callback.replace("confirm", "delivered")
-            }
-
-            mApiService.smsCallback(modifiedCallback).enqueue(object : Callback<ResponseBody> {
-                override fun onFailure(call: Call<ResponseBody>, t: Throwable) {
-                    Log.e("Sms confirm", "$callback confirmation failed")
+            val modifiedCallback =
+                when (status) {
+                    "failed" -> callback.replace("confirm", "failed")
+                    "sent" -> callback.replace("confirm", "sent")
+                    else -> callback.replace("confirm", "delivered")
                 }
 
-                override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
-                    Log.d("Sms confirm", "callback has been confirmed")
-                }
-            })
+            mApiService.smsCallback(modifiedCallback).enqueue(
+                object : Callback<ResponseBody> {
+                    override fun onFailure(
+                        call: Call<ResponseBody>,
+                        t: Throwable,
+                    ) {
+                        Log.e("Sms confirm", "$callback confirmation failed")
+                    }
+
+                    override fun onResponse(
+                        call: Call<ResponseBody>,
+                        response: Response<ResponseBody>,
+                    ) {
+                        Log.d("Sms confirm", "callback has been confirmed")
+                    }
+                },
+            )
         }
     }
-
 
     override fun onNewToken(p0: String) {
         super.onNewToken(p0)
@@ -140,5 +180,3 @@ class GatewayFirebaseMessagingService : FirebaseMessagingService() {
         private const val SMS_DELIVERED = "SMS_DELIVERED"
     }
 }
-
-

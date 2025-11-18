@@ -10,7 +10,6 @@ import android.telephony.TelephonyManager
  */
 
 class SharedPreferencesWrapper() {
-
     private lateinit var mSharedPreferences: SharedPreferences
     private var mListener: Listener? = null
 
@@ -128,8 +127,7 @@ class SharedPreferencesWrapper() {
                     ?: buildSharedPreferencesWrapper(context!!).also { SharedPreferencesWrapper.instance = it }
             }
 
-        private fun buildSharedPreferencesWrapper(context: Context) =
-            SharedPreferencesWrapper(context)
+        private fun buildSharedPreferencesWrapper(context: Context) = SharedPreferencesWrapper(context)
     }
 
     interface Listener {
